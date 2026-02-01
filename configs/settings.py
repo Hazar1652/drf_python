@@ -32,6 +32,7 @@ SECRET_KEY = os.environ.get('SECRET_KEY')
 DEBUG = os.environ.get('DEBUG')
 
 ALLOWED_HOSTS = []
+AUTH_USER_MODEL = 'user.UserModel'
 
 
 # Application definition
@@ -41,11 +42,14 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.staticfiles',
     'django_filters',
+    'rest_framework_simplejwt',
 
     #my_apps
     'apps.pizza',
+    'apps.auth',
+    'apps.user',
     'core',
-    'apps.pizza_shop'
+    'apps.pizza_shop',
 ]
 
 MIDDLEWARE = [

@@ -21,4 +21,6 @@ from apps.pizza_shop.views import PizzaShopListCreateView
 urlpatterns = [
     path('pizza', include('apps.pizza.urls')),
     path('pizza_shop',include('apps.pizza_shop.urls') ),
+    path('auth',include('apps.auth.urls')),
+    path('auth',include('apps.user.urls')),
 ]

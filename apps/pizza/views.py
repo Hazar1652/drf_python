@@ -1,4 +1,5 @@
 from rest_framework.generics import CreateAPIView, ListAPIView, ListCreateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.request import Request
 
 from apps.pizza.filter import PizzaFilter
@@ -8,8 +9,9 @@ from apps.pizza.serializers import PizzaSerializer
 
 class PizzaListCreateView(ListAPIView):
     serializer_class = PizzaSerializer
-    queryset = PizzaModel.objects.all()
+    queryset = PizzaModel.objects.less_than_size(24)
     filterset_class = PizzaFilter
+
 
     # def get_queryset(self):
     #     request:Request = self.request
