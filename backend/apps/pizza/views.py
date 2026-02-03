@@ -9,8 +9,9 @@ from apps.pizza.serializers import PizzaSerializer
 
 class PizzaListCreateView(ListAPIView):
     serializer_class = PizzaSerializer
-    queryset = PizzaModel.objects.less_than_size(24)
+    queryset = PizzaModel.objects.all()
     filterset_class = PizzaFilter
+    permission_classes = (AllowAny,)
 
 
     # def get_queryset(self):

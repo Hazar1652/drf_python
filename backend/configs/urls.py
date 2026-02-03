@@ -16,10 +16,8 @@ Including another URLconf
 """
 from django.urls import include, path
 
-from apps.pizza_shop.views import PizzaShopListCreateView
-
 urlpatterns = [
-    path('pizza', include('apps.pizza.urls')),
+    path('pizzas', include('apps.pizza.urls')),
     path('pizza_shop',include('apps.pizza_shop.urls') ),
     path('auth',include('apps.auth.urls')),
     path('users',include('apps.user.urls')),
