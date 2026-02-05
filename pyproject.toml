@@ -13,6 +13,7 @@ dotenv = "^0.9.9"
 django-filter = "^25.2"
 djangorestframework-simplejwt = "^5.5.1"
 timedelta = "^2020.12.3"
+pillow = "^12.1.0"
 
 [tool.poetry.group.dev.dependencies]
 isort = "^7.0.0"

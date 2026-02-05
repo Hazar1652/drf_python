@@ -1,10 +1,14 @@
-from django.db import models
 from django.core import validators as V
+from django.db import models
+
+from core.enums.regex_enum import RegexEnum
+from core.models import BaseModel
+from core.services.file_service import upload_pizza_photo
 
 from apps.pizza.managers import PizzaManager
 from apps.pizza_shop.models import PizzaShopModel
-from core.enums.regex_enum import RegexEnum
-from core.models import BaseModel
+
+
 class DaysChoices(models.TextChoices):
     MONDAY = 'Monday'
     TUESDAY = 'Tuesday'
@@ -22,5 +26,5 @@ class PizzaModel(BaseModel):
     price = models.FloatField()
     day = models.CharField(max_length=9, choices=DaysChoices.choices)
     pizza_shop = models.ForeignKey(PizzaShopModel, on_delete=models.CASCADE,related_name='pizzas')
-
+    photo = models.ImageField(upload_to=upload_pizza_photo, blank=True)
     objects = PizzaManager()

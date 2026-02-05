@@ -17,3 +17,8 @@ class PizzaSerializer(serializers.ModelSerializer):
         if price == size:
             raise serializers.ValidationError('price cannot be equal to size')
         return attrs
+
+class PizzaPhotoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PizzaModel
+        fields = ('photo',)
