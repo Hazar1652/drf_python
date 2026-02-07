@@ -1,6 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.core.serializers import serialize
-from django.shortcuts import get_object_or_404  # ВИПРАВЛЕНО ТУТ
+from django.shortcuts import get_object_or_404
 
 from rest_framework import status
 from rest_framework.generics import GenericAPIView
@@ -21,27 +20,24 @@ class ActivateUserView(GenericAPIView):
     authentication_classes = ()
 
     def patch(self, request, *args, **kwargs):
-        token = kwargs.get('token')  # Безпечніше через .get()
+        token = kwargs.get('token')
+        user = JWTService.verify_token(token, ActivateToken)
 
-        try:
-            user = JWTService.verify_token(token, ActivateToken)
-            user.is_active = True
-            user.save()
-            serializer = UserSerializer(user)
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        except Exception as e:
-            return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        user.is_active = True
+        user.save()
+
+        serializer = UserSerializer(user)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class RecoveryRequestView(GenericAPIView):
     permission_classes = (AllowAny,)
-    authentication_classes = ()  # ТАКОЖ ДОДАЄМО СЮДИ
+    authentication_classes = ()
 
-    def post(self, request, *args, **kwargs):  # Додано request
+    def post(self, request, *args, **kwargs):
         serializer = EmailSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        # Використовуємо validated_data — це надійніше за .data
         email = serializer.validated_data['email']
         user = get_object_or_404(UserModel, email=email)
 
@@ -58,14 +54,9 @@ class RecoveryPasswordView(GenericAPIView):
         serializer.is_valid(raise_exception=True)
 
         token = kwargs.get('token')
+        user = JWTService.verify_token(token, RecoveryToken)
 
-        try:
+        user.set_password(serializer.validated_data['password'])
+        user.save()
 
-            user = JWTService.verify_token(token, RecoveryToken)
-
-            user.set_password(serializer.validated_data['password'])
-            user.save()
-
-            return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
-        except Exception as e:
-            return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(UserSerializer(user).data, status=status.HTTP_200_OK)

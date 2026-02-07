@@ -1,14 +1,17 @@
 import os
 
+from django.contrib.auth import get_user_model
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import get_template
 
+from configs.celery import app
 from core.services.jwt_service import ActivateToken, JWTService, RecoveryToken
 
-
+UserModel = get_user_model()
 class EmailService:
-    @classmethod
-    def __send_email(cls, to: str, template_name: str, context: dict, subject: str) -> None:
+    @staticmethod
+    @app.task
+    def __send_email(to: str, template_name: str, context: dict, subject: str) -> None:
         template = get_template(template_name)
         html_message = template.render(context)
         msg = EmailMultiAlternatives(
@@ -22,7 +25,7 @@ class EmailService:
     def register(cls, user):
         token = JWTService.create_token(user, ActivateToken)
         url = f'http//localhost/activate/{token}'
-        cls.__send_email(
+        cls.__send_email.delay(
             to=user.email,
             template_name='register.html',
             context={'name':user.profile.name, 'url': url},
@@ -39,3 +42,13 @@ class EmailService:
             context={'url': url},
             subject='Password Recovery'
         )
+    @staticmethod
+    @app.task
+    def spam():
+        for user in UserModel.objects.all():
+            EmailService.__send_email(
+                to=user.email,
+                template_name='spam.html',
+                context={},
+                subject='SPAM'
+            )

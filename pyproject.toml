@@ -14,6 +14,10 @@ django-filter = "^25.2"
 djangorestframework-simplejwt = "^5.5.1"
 timedelta = "^2020.12.3"
 pillow = "^12.1.0"
+celery = "^5.6.2"
+redis = "^7.1.0"
+django-celery-results = "^2.6.0"
+django-celery-beat = "^2.8.1"
 
 [tool.poetry.group.dev.dependencies]
 isort = "^7.0.0"
