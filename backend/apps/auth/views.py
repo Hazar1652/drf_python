@@ -3,11 +3,12 @@ from django.shortcuts import get_object_or_404
 
 from rest_framework import status
 from rest_framework.generics import GenericAPIView
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from core.services.email_service import EmailService
-from core.services.jwt_service import ActivateToken, JWTService, RecoveryToken
+from core.services.jwt_service import ActivateToken, JWTService, RecoveryToken, SocketToken
+from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from apps.auth.serializers import EmailSerializer, PasswordSerializer
 from apps.user.serializers import UserSerializer
@@ -60,3 +61,13 @@ class RecoveryPasswordView(GenericAPIView):
         user.save()
 
         return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
+
+class SocketTokenView(GenericAPIView):
+    # Явно вказуємо аутентифікацію для усунення помилок
+    authentication_classes = (JWTAuthentication,)
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, *args, **kwargs):
+        # request.user тепер буде доступний завдяки Middleware та JWTAuthentication
+        token = JWTService.create_token(user=request.user, token_class=SocketToken)
+        return Response({'token': str(token)}, status=status.HTTP_200_OK)
